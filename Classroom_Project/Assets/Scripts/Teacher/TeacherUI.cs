@@ -100,18 +100,22 @@ public class TeacherUI : MonoBehaviour
     [Header("Optional Enhanced UI Elements")]
     [Tooltip("Optional: Score display text (large, prominent)")]
     public TextMeshProUGUI scoreDisplayText;
-    
+
     [Tooltip("Optional: Score progress bar/slider")]
     public Slider scoreProgressBar;
-    
+
     [Tooltip("Optional: Image component for panel background (for color changes)")]
     public Image endSessionPanelBackground;
-    
+
     [Tooltip("Optional: Title text for the feedback panel")]
     public TextMeshProUGUI endSessionTitleText;
-    
+
     [Tooltip("Optional: Slider/progress bar for the title area (shows score progress)")]
     public Slider titleScoreSlider;
+
+    [Header("New Enhanced Panel (Recommended)")]
+    [Tooltip("Reference to the new EndSessionPanelUI component for enhanced UI with animations")]
+    public EndSessionPanelUI enhancedEndSessionPanel;
 
     [Header("Action Menu")]
     public GameObject actionMenu;
@@ -879,7 +883,15 @@ public class TeacherUI : MonoBehaviour
         {
             report = storedSessionReport;
         }
-        
+
+        // Priority 1: Use the new enhanced panel if available (recommended)
+        if (enhancedEndSessionPanel != null)
+        {
+            enhancedEndSessionPanel.ShowSessionSummary(report);
+            return;
+        }
+
+        // Priority 2: Use legacy panel if enhanced panel not assigned
         if (endSessionFeedbackPanel == null)
         {
             // Fallback to old feedback method if panel not assigned
@@ -1270,28 +1282,32 @@ public class TeacherUI : MonoBehaviour
     }
 
     /// <summary>
-    /// Format a number with LTR override for correct display in RTL Hebrew context
-    /// Uses Unicode Left-to-Right Override (LRO) and Pop Directional Formatting (PDF)
+    /// Format a number for correct display in RTL Hebrew context when using TextMeshPro RTL mode.
+    /// Since TMP with isRightToLeftText=true reverses character order, we pre-reverse numbers
+    /// so they display correctly after TMP's transformation.
     /// </summary>
     string FormatNumberLTR(string numberString)
     {
-        return "\u202D" + numberString + "\u202C";
+        // Reverse the string so TMP's RTL reversal displays it correctly
+        char[] chars = numberString.ToCharArray();
+        System.Array.Reverse(chars);
+        return new string(chars);
     }
 
     /// <summary>
-    /// Format a float with LTR override for RTL context
+    /// Format a float for correct display in RTL context
     /// </summary>
     string FormatNumberLTR(float value, string format = "F1")
     {
-        return "\u202D" + value.ToString(format) + "\u202C";
+        return FormatNumberLTR(value.ToString(format));
     }
 
     /// <summary>
-    /// Format an integer with LTR override for RTL context
+    /// Format an integer for correct display in RTL context
     /// </summary>
     string FormatNumberLTR(int value)
     {
-        return "\u202D" + value.ToString() + "\u202C";
+        return FormatNumberLTR(value.ToString());
     }
 
     /// <summary>
